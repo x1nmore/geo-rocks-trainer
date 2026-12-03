@@ -1,0 +1,427 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тренажёр по горным породам</title><style>
+/* Layout: specimen tray. A sticky tab rail over one working column; each mineral is a museum label (ink-ruled header, catalog number) with a streak tile on porcelain and a Mohs bar. */
+:root{
+  --bg:#edf0f4;
+  --surface:#fbfcfd;
+  --surface-2:#e2e7ee;
+  --ink:#161a23;
+  --muted:#556070;
+  --line:#d1d8e1;
+  --accent:#2646a8;
+  --accent-soft:#e0e7f8;
+  --on-accent:#ffffff;
+  --brass:#86671b;
+  --ok:#2a7a4a; --ok-soft:#dcefe2;
+  --bad:#b0392b; --bad-soft:#f7e1dd;
+  --warn:#8f5d0e; --warn-soft:#f6ecd8;
+  --scrim:rgba(16,20,28,.48);
+  --porcelain:#e8e8e4;
+  --porcelain-line:#c9c9c3;
+  --f-display:"Geologica","Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"PT Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#171b23; --surface-2:#232934; --ink:#e6e9ef; --muted:#9aa3b3; --line:#2c333f;
+    --accent:#94aaff; --accent-soft:#222b47; --on-accent:#0c1121; --brass:#d6b25a;
+    --ok:#6cc48f; --ok-soft:#173022; --bad:#ff8e7f; --bad-soft:#3b1d19; --warn:#e8b45a; --warn-soft:#342711;
+    --scrim:rgba(0,0,0,.62);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#171b23; --surface-2:#232934; --ink:#e6e9ef; --muted:#9aa3b3; --line:#2c333f;
+  --accent:#94aaff; --accent-soft:#222b47; --on-accent:#0c1121; --brass:#d6b25a;
+  --ok:#6cc48f; --ok-soft:#173022; --bad:#ff8e7f; --bad-soft:#3b1d19; --warn:#e8b45a; --warn-soft:#342711;
+  --scrim:rgba(0,0,0,.62);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html.lock{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:72rem;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+sub{font-size:.72em;line-height:0}
+p{margin:0}
+ul,ol{margin:0}
+.muted{color:var(--muted)}
+.h3{margin:0;font:600 17px/1.3 var(--f-display);text-wrap:balance}
+.lbl{font:400 11.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* header */
+.top-in{padding-block:26px 16px;display:grid;gap:8px}
+.eyebrow{font:400 12px/1.2 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--brass)}
+h1{margin:0;font:700 clamp(30px,5.2vw,46px)/1.04 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.lede{max-width:66ch;color:var(--muted)}
+.stat{font:400 12.5px/1.4 var(--f-mono);color:var(--muted)}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs-in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:none;padding:13px 12px 11px;font:600 15px/1 var(--f-body);color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.tab:first-child{padding-left:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding-block:22px 72px}
+.view{display:grid;gap:18px;min-width:0}
+
+/* chips and buttons */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px/1.25 var(--f-body);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 16px;font:600 15px/1.1 var(--f-body);cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.link{border:0;background:none;color:var(--accent);padding:6px 0}
+.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 auto}
+.filters{display:grid;gap:10px}
+.fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.fgroup > .lbl{min-width:6.6rem}
+
+/* quiz */
+.quiz{max-width:46rem;display:grid;gap:14px;min-width:0}
+.intro{max-width:62ch;color:var(--muted)}
+.only{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.qbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dots{list-style:none;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+.dots li{width:13px;height:13px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+.dots li.cur{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.dots li.ok{background:var(--ok);border-color:var(--ok)}
+.dots li.bad{background:var(--bad);border-color:var(--bad)}
+.qscore{font:400 13px/1 var(--f-mono);color:var(--muted)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0}
+.qprompt{margin:0;font:600 clamp(19px,2.6vw,23px)/1.28 var(--f-display);text-wrap:balance}
+.clue{border:1px dashed var(--muted);border-radius:8px;padding:12px 14px;background:var(--bg);display:grid;gap:6px}
+.bigf{font:500 clamp(20px,3vw,26px)/1.4 var(--f-body);padding:10px 14px;border-radius:8px;background:var(--bg);overflow-x:auto}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:11px 12px;font:500 15px/1.42 var(--f-body);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt .k{font:400 13px/24px var(--f-mono);width:24px;height:24px;border-radius:5px;text-align:center;background:var(--surface-2);color:var(--muted)}
+.opt.f > span:last-child{font-size:17px}
+.opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);color:var(--surface)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.opt.bad .k{background:var(--bad);color:var(--surface)}
+.expl{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.verdict{font:700 17px/1.2 var(--f-display)}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.kbd{font:400 12px/1 var(--f-mono);color:var(--muted)}
+
+/* museum label */
+.label-card{background:var(--surface);border:1px solid var(--ink);border-radius:3px;min-width:0}
+.label-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--ink);font:400 12px/1.3 var(--f-mono);letter-spacing:.07em;text-transform:uppercase}
+.label-body{padding:14px;display:grid;gap:10px}
+.spec-d{font-size:16px;line-height:1.6;max-width:68ch}
+.spec-n{font:600 17px/1.3 var(--f-display);color:var(--accent)}
+
+/* exam */
+.exam{display:grid;gap:18px;max-width:60rem;min-width:0}
+.pgroup{display:grid;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:7px}
+.mchip .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.mchip[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
+.mchip.r-ok{background:var(--ok-soft);border-color:var(--ok)}
+.mchip.r-miss{background:var(--warn-soft);border-color:var(--warn);border-style:dashed}
+.mchip.r-extra{background:var(--bad-soft);border-color:var(--bad)}
+.mchip.r-opt{background:var(--surface-2);border-color:var(--muted)}
+.res{display:grid;gap:0;border-top:1px solid var(--line)}
+.res > div{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pill{justify-self:start;font:400 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.miss{color:var(--warn);border-color:var(--warn)}
+.pill.extra{color:var(--bad);border-color:var(--bad)}
+.pill.opt{color:var(--muted);border-color:var(--muted)}
+.talk{display:grid;gap:8px}
+.talk details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.talk summary{cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px;font:600 16px/1.2 var(--f-display);list-style:none}
+.talk summary::-webkit-details-marker{display:none}
+.talk summary::after{content:"+";margin-left:auto;font:400 18px/1 var(--f-mono);color:var(--muted)}
+.talk details[open] summary::after{content:"−"}
+.talk .inner{padding:0 14px 14px;display:grid;gap:10px}
+.rated{font:400 12px/1 var(--f-mono);color:var(--muted)}
+.talk summary .sw{width:28px;height:28px;flex:none}
+.note{border:1px dashed var(--muted);border-radius:8px;padding:10px 12px;color:var(--muted);max-width:62ch}
+.kcount{color:var(--accent)}
+@media (min-width:900px){.kcount{display:none}}
+select.sel{appearance:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 10px;font:500 14px var(--f-body);max-width:100%}
+
+/* question-answer list */
+.qa{margin:0;display:grid;border-top:1px solid var(--line)}
+.qa > div{display:grid;grid-template-columns:9.6rem minmax(0,1fr);gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.qa dt{font:400 11.5px/1.6 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qa dd{margin:0;min-width:0}
+.reveal{appearance:none;border:1px dashed var(--muted);background:none;color:var(--accent);border-radius:6px;padding:4px 10px;font:600 13.5px/1.2 var(--f-body);cursor:pointer}
+
+/* determiner */
+.key{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.kfil{display:grid;gap:16px;min-width:0}
+.kgroup{display:grid;gap:7px}
+.kchip .n{font:400 11px/1 var(--f-mono);color:var(--muted);margin-left:6px}
+.kchip[aria-pressed="true"] .n{color:inherit;opacity:.75}
+.kchip.zero{opacity:.42}
+.kres{display:grid;gap:10px;align-content:start;min-width:0}
+.rlist{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer}
+.rrow:hover{border-color:var(--ink)}
+.rrow .nm{font:600 15.5px/1.25 var(--f-display)}
+.rrow .ds{font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rrow .why{font:400 11.5px/1.3 var(--f-mono);color:var(--warn)}
+.near .rrow{background:transparent;border-style:dashed}
+@media (min-width:900px){
+  .key{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .kres{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+}
+
+/* cards */
+.ctools{display:grid;gap:10px}
+.search{width:100%;max-width:30rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 12px;font:400 15px/1.2 var(--f-body)}
+.search::placeholder{color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font:500 14px/1.2 var(--f-body);cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))}
+.mcard{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:12px;cursor:pointer;min-width:0}
+.mcard:hover{border-color:var(--ink)}
+.mcard .no{font:400 11px/1.2 var(--f-mono);color:var(--brass);letter-spacing:.06em;text-transform:uppercase}
+.mcard .nm{font:600 16.5px/1.2 var(--f-display)}
+.mcard .fm{font-size:13.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.mcard .bad-n{font:400 11px/1 var(--f-mono);color:var(--bad)}
+.sw{width:46px;height:46px;border-radius:6px;border:1px solid var(--line)}
+.rrow .sw{width:40px;height:40px}
+.gsec{display:grid;gap:10px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet-back{position:absolute;inset:0;background:var(--scrim)}
+.sheet-panel{position:relative;width:min(46rem,100%);max-height:calc(100vh - 20px - env(safe-area-inset-top,0px));max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px));overflow:auto;background:var(--surface);border:1px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));outline:none}
+@media (min-width:760px){
+  .sheet{align-items:center;padding:24px}
+  .sheet-panel{border-bottom:1px solid var(--ink);border-radius:6px;max-height:calc(100vh - 48px)}
+}
+.sheet-head{position:sticky;top:0;background:var(--surface);z-index:1;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+.x{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;width:34px;height:34px;font:400 18px/1 var(--f-body);cursor:pointer}
+.sh-body{display:grid;gap:18px;padding:16px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+.sh-name{margin:0;font:700 clamp(26px,4.4vw,34px)/1.08 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.sh-alt{color:var(--muted);margin-top:4px}
+.sh-f{font:500 21px/1.4 var(--f-body);margin-top:6px;overflow-x:auto}
+.sh-vis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vis{margin:0;display:grid;gap:6px;align-content:start;min-width:0}
+.vis figcaption{font-size:13px;line-height:1.35;color:var(--muted)}
+.vis .big{width:100%;height:52px;border-radius:6px;border:1px solid var(--line)}
+.streak{position:relative;height:52px;border-radius:6px;background:var(--porcelain);border:1px solid var(--porcelain-line);overflow:hidden}
+.streak i{position:absolute;left:12%;right:12%;top:42%;height:10px;border-radius:6px;background:var(--sc);box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.mohsf{grid-column:1 / -1}
+.mohs{position:relative;height:36px;margin-inline:8px}
+.mohs-track{position:absolute;left:0;right:0;top:9px;height:9px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line)}
+.mohs-range{position:absolute;top:9px;height:9px;border-radius:5px;background:var(--accent)}
+.mohs-ref{position:absolute;top:2px;height:23px;border-left:1.5px dashed var(--muted)}
+.mohs-tick{position:absolute;top:23px;font:400 10.5px/1 var(--f-mono);color:var(--muted);transform:translateX(-50%)}
+@media (min-width:620px){.sh-vis{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}.mohsf{grid-column:auto}}
+.sec{display:grid;gap:8px}
+.vs{list-style:none;padding:0;display:grid;gap:8px}
+.vs li{display:grid;gap:2px}
+.vs b{font-family:var(--f-display);font-weight:600}
+.fix{border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.fix .lbl{color:var(--warn)}
+.full{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.full summary{cursor:pointer;font-weight:600}
+.full p{margin-top:10px;max-width:70ch}
+.full .btn{margin-top:10px}
+
+.guide-min{border:0;background:none;color:var(--accent);padding:3px 0;cursor:pointer;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.guide-list{margin:0;padding-left:1.25rem;display:grid;gap:.32rem}
+.guide-select{padding:.6rem .8rem;width:100%;max-width:28rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit}
+#guide-body .full summary{font-size:1rem}
+#guide-body .full[open] summary{margin-bottom:.65rem}
+#guide-body a{color:var(--accent)}
+#guide-body .study-action{justify-self:start}
+@media(max-width:560px){#guide-body td[data-caption]::before{content:attr(data-caption);display:block;font-size:12px;color:var(--muted)}}
+/* cheat sheet */
+.cheat{display:grid;gap:30px;max-width:62rem;min-width:0}
+.cheat section{display:grid;gap:12px;min-width:0}
+.cheat h2{margin:0;font:700 clamp(21px,3vw,26px)/1.15 var(--f-display);text-wrap:balance}
+.steps{padding-left:1.4em;display:grid;gap:8px;max-width:70ch}
+.steps li::marker{font-family:var(--f-mono);color:var(--brass)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font:400 11.5px/1.3 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td .chip{padding:3px 9px;font-size:13px;margin:2px 4px 2px 0}
+.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+.pairs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
+.pair{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 14px;display:grid;gap:6px}
+.pair b{font:600 15.5px/1.25 var(--f-display)}
+.notes{display:grid;gap:10px}
+.notes .fix p{max-width:72ch}
+.spec-list{display:grid;gap:6px;margin-top:10px}
+
+@media (max-width:560px){
+  table.stack{min-width:0}
+  table.stack thead{display:none}
+  table.stack tr{display:block;border-bottom:1px solid var(--line);padding-block:6px}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{display:block;border:0;padding:3px 12px}
+  .tabs-in{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .tab{padding:13px 9px 11px;font-size:14.5px}
+  .top-in{padding-block:20px 12px}
+  .qa > div,.res > div{grid-template-columns:minmax(0,1fr)}
+  .qcard{padding:16px}
+  .fgroup > .lbl{min-width:100%}
+}
+@media (prefers-reduced-motion: no-preference){
+  .opt,.chip,.btn,.mcard,.rrow{transition:border-color .15s ease,background-color .15s ease}
+}
+
+.tabs-in{overflow-x:auto}.tab{white-space:nowrap}main{padding-bottom:4rem}.tools,.section,.controls{display:grid;gap:12px}.controls{margin-bottom:20px}.section h2,.section h3,dialog h2{margin:0}.guidecard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px}.gridcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.guidecard p,.guidecard dl{margin:8px 0}.guidecard summary{cursor:pointer;font-weight:600}.question{font:600 clamp(18px,3vw,23px)/1.4 var(--f-display);margin:0}.results{padding:12px;border-left:3px solid var(--accent);background:var(--accent-soft)}.opts{display:grid;gap:8px}.opt{padding:12px;text-align:left;display:block}.opt.selected{outline:2px solid var(--accent)}.opt.correct{background:var(--ok-soft);border-color:var(--ok)}.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}.view{padding-top:18px}button:disabled{cursor:default}input,select{font:inherit;color:inherit;background:var(--surface);padding:8px;border:1px solid var(--line);border-radius:6px;max-width:100%}dialog{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--surface);color:var(--ink);width:min(92vw,620px);max-height:85vh}dialog::backdrop{background:var(--scrim)}dt{font-weight:600}dd{margin:0 0 7px}.guidecard button{margin-top:4px}a{color:var(--accent)}[hidden]{display:none!important}.tabs{z-index:2}.section{max-width:68rem}.muted{line-height:1.55}.grade{display:block;margin:6px 0}label{cursor:pointer}
+.opt{display:grid}.question{font:600 clamp(19px,3vw,25px)/1.35 var(--f-display)}#screen:has(.quiz){max-width:var(--quiz-width,60rem)}dialog{width:min(94vw,48rem);border-radius:12px;padding:clamp(16px,3vw,32px)}dialog form{margin-top:12px}.quiz{gap:14px}.qbar .dots{flex-wrap:wrap}
+</style></head><body>
+<header class="wrap top-in"><div class="eyebrow">Петрография · подготовка к зачёту</div><h1>Тренажёр по горным породам</h1><p class="lede" id="lead"></p><div class="row"><p class="stat" id="stat"></p><a class="stat" href="" id="offline" download="rocks.html">Скачать HTML для занятий офлайн</a></div></header>
+<nav class="tabs"><div class="wrap tabs-in" id="nav" aria-label="Разделы"></div></nav><main class="wrap"><section class="view section" id="screen"></section></main>
+<dialog id="detail"><div id="detailText"></div><form method="dialog"><button class="btn">Закрыть</button></form></dialog>
+<script>
+'use strict';
+const rocks=[{"name": "Гранит", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Кварц", "Калиевый полевой шпат", "Плагиоклаз", "Биотит"], "desc": "В светлой зернистой массе видны серые стекловидные зёрна, розоватый полевой шпат и чёрные чешуйки. Все зёрна срослись, постороннего цемента между ними нет."}, {"name": "Гранитный пегматит", "group": "М", "origin": "Пегматитовая", "structure": "Гигантозернистая", "texture": "Массивная", "parts": ["Кварц", "Калиевый полевой шпат", "Мусковит"], "desc": "Зёрна достигают нескольких сантиметров. Среди крупных блоков полевого шпата видны кварц и пакеты светлой слюды. Местами кварц образует в шпате узор, похожий на письмена."}, {"name": "Диорит", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Плагиоклаз", "Роговая обманка"], "desc": "На сколе пёстрая смесь белых табличек и чёрных удлинённых кристаллов примерно в равных долях. Светлые зёрна со штриховкой, тёмные дают два скола под углами около 56 и 124°."}, {"name": "Габбро", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Плагиоклаз", "Пироксен"], "desc": "Тяжёлая тёмная порода из сросшихся серых табличек и почти чёрных коротких призм. У тёмных зёрен две плоскости спайности сходятся почти под прямым углом."}, {"name": "Дунит", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Оливин", "Хромит"], "desc": "Почти весь свежий скол сложен оливково-зелёными стекловидными зёрнами. Среди них редкие чёрные вкрапления. Светлых полевых шпатов не видно."}, {"name": "Нефелиновый сиенит", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Нефелин", "Калиевый полевой шпат", "Пироксен"], "desc": "В крупнозернистом светлом образце полевые шпаты соседствуют с серыми зёрнами с жирным блеском и тёмными призматическими кристаллами. На этикетке серых зёрен указано «нефелин»."}, {"name": "Базальт", "group": "М", "origin": "Вулканическая", "structure": "Скрытокристаллическая", "texture": "Пористая", "parts": ["Плагиоклаз", "Пироксен"], "desc": "Застывший тёмный поток лавы. Основная масса чёрная, очень мелкозернистая, местами с округлыми пустотами от пузырьков газа. Лабораторное описание указывает основной состав."}, {"name": "Андезит", "group": "М", "origin": "Вулканическая", "structure": "Порфировая", "texture": "Массивная", "parts": ["Плагиоклаз", "Роговая обманка"], "desc": "В серой плотной основной массе выделяются белые таблички и тёмные удлинённые вкрапленники. По составу это вулканический аналог диорита."}, {"name": "Риолит", "group": "М", "origin": "Вулканическая", "structure": "Порфировая", "texture": "Флюидальная", "parts": ["Кварц", "Калиевый полевой шпат"], "desc": "В тонкозернистой розоватой массе видны отдельные зёрна кварца и шпата. Тонкие полоски изгибаются по направлению течения кислой лавы."}, {"name": "Обсидиан", "group": "М", "origin": "Вулканическая", "structure": "Стекловатая", "texture": "Массивная", "parts": ["Вулканическое стекло"], "desc": "Плотное чёрное вулканическое стекло. На сколе гладкие изогнутые поверхности, напоминающие внутренность раковины. Кристаллы и многочисленные пузырьки не видны."}, {"name": "Пемза", "group": "М", "origin": "Вулканическая", "structure": "Стекловатая", "texture": "Пористая", "parts": ["Вулканическое стекло"], "desc": "Очень лёгкий светлый кусок пронизан множеством мелких пустот. Между ними видны тонкие стекловатые перегородки застывшей вспененной лавы."}, {"name": "Вулканический туф", "group": "М", "origin": "Пирокластическая", "structure": "Пирокластическая", "texture": "Слоистая", "parts": ["Вулканический пепел", "Обломки лавы"], "desc": "В одном слое уплотнённый пепел, в соседнем — угловатые обрывки лавы и стекла. Материал выброшен при извержении, затем осел и уплотнился."}, {"name": "Конгломерат", "group": "О", "origin": "Обломочная", "structure": "Крупнообломочная", "texture": "Массивная", "parts": ["Галька", "Песчаный заполнитель"], "desc": "В мелкозернистой массе зацементированы округлые и овальные камешки крупнее 2 мм. Их края сглажены переносом."}, {"name": "Брекчия", "group": "О", "origin": "Обломочная", "structure": "Крупнообломочная", "texture": "Массивная", "parts": ["Угловатые обломки", "Песчаный заполнитель"], "desc": "В цементе сидят крупные угловатые куски пород. У большинства сохранились острые рёбра. Образец взят из сцементированного осыпного отложения."}, {"name": "Песчаник", "group": "О", "origin": "Обломочная", "structure": "Песчаная", "texture": "Слоистая", "parts": ["Кварц", "Полевые шпаты"], "desc": "На поверхности различимы отдельные песчинки, между ними виден цемент. Слои выделяются по крупности песка. На ощупь скол шероховатый."}, {"name": "Алевролит", "group": "О", "origin": "Обломочная", "structure": "Алевритовая", "texture": "Слоистая", "parts": ["Кварц", "Глинистые минералы"], "desc": "Сцементированный пылеватый осадок. Под лупой различимы мельчайшие зёрна, поверхность слегка шероховата. Основная фракция по измерению — 0,03 мм."}, {"name": "Аргиллит", "group": "О", "origin": "Обломочная", "structure": "Пелитовая", "texture": "Слоистая", "parts": ["Глинистые минералы", "Кварц"], "desc": "Плотная затвердевшая глинистая порода. Скол тонкослоистый, песчинок не видно даже под лупой. В воде образец сохраняет форму."}, {"name": "Мел", "group": "О", "origin": "Органогенная", "structure": "Тонкозернистая", "texture": "Массивная", "parts": ["Кальцит"], "desc": "Мягкая белая землистая порода оставляет белый след на пальцах. Под микроскопом видны известковые остатки планктона."}, {"name": "Каменная соль", "group": "О", "origin": "Эвапоритовая", "structure": "Кристаллическая", "texture": "Массивная", "parts": ["Галит"], "desc": "Из соленосной толщи извлечён прозрачный зернистый образец. Зёрна дают кубические обломки с прямыми углами. В составе преобладает хлорид натрия."}, {"name": "Мрамор", "group": "П", "origin": "Перекристаллизация карбонатов", "structure": "Гранобластовая", "texture": "Массивная", "parts": ["Кальцит"], "desc": "Белый скол напоминает сахар. Видны сросшиеся кристаллы с блестящими плоскостями спайности. В описании указано бурное вскипание с разбавленной кислотой и перекристаллизация известняка."}, {"name": "Кварцит", "group": "П", "origin": "Перекристаллизация песчаника", "structure": "Гранобластовая", "texture": "Массивная", "parts": ["Кварц"], "desc": "Очень крепкая светлая порода царапает стекло. Скол проходит через сросшиеся зёрна кварца. Между ними не видно отдельного цемента."}, {"name": "Гнейс", "group": "П", "origin": "Региональный метаморфизм", "structure": "Гранолепидобластовая", "texture": "Полосчатая", "parts": ["Кварц", "Полевые шпаты", "Биотит"], "desc": "Светлые полосы кварца и шпатов чередуются с тёмными полосами слюды. В светлых полосах различимы кристаллы. На тонкие гибкие листы весь образец не делится."}, {"name": "Гранат-слюдяной сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Порфиробластовая", "texture": "Сланцеватая", "parts": ["Гранат", "Мусковит", "Кварц"], "desc": "Серебристые листочки лежат в параллельных плоскостях. Между ними выступают крупные тёмно-красные многогранники. Порода раскалывается вдоль слюдяных прослоев."}, {"name": "Амфиболит", "group": "П", "origin": "Региональный метаморфизм", "structure": "Нематогранобластовая", "texture": "Ориентированная", "parts": ["Роговая обманка", "Плагиоклаз"], "desc": "Тёмная метаморфическая порода. Удлинённые чёрные кристаллы амфибола слегка ориентированы в одном направлении. Между ними светлые зёрна плагиоклаза."}, {"name": "Серпентинит", "group": "П", "origin": "Гидратация ультраосновных пород", "structure": "Скрытокристаллическая", "texture": "Пятнистая", "parts": ["Минералы группы серпентина", "Магнетит"], "desc": "Плотный зелёный камень с тёмными пятнами и светлой сеткой прожилок. На сколе местами виден восковой блеск. Порода возникла при изменении оливиновой породы водой."}, {"name": "Хлоритовый сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Лепидобластовая", "texture": "Сланцеватая", "parts": ["Хлорит", "Кварц"], "desc": "Зелёные неупругие чешуйки ориентированы параллельно. По этим плоскостям отделяются тонкие пластинки породы. Среди чешуек видны светлые кварцевые прослойки."}, {"name": "Роговик", "group": "П", "origin": "Контактовый метаморфизм", "structure": "Роговиковая", "texture": "Массивная", "parts": ["Кварц", "Биотит"], "desc": "Плотная мелкозернистая порода взята из зоны прогрева глинистых отложений у интрузии. Скол остроугольный. Ориентированные чешуйки и полосы отсутствуют."}, {"name": "Сиенит", "group": "М", "origin": "Глубинная", "structure": "Полнокристаллическая", "texture": "Массивная", "parts": ["Калиевый полевой шпат", "Роговая обманка"], "desc": "В светлой зернистой породе преобладают розоватые шпаты с ровными сколами. Кварц встречается лишь единичными зёрнами. Среди шпатов видны тёмные призмы амфибола. При исследовании этого образца нефелин не обнаружен."}, {"name": "Гранит-порфир", "group": "М", "origin": "Гипабиссальная", "structure": "Порфировая", "texture": "Массивная", "parts": ["Кварц", "Калиевый полевой шпат", "Плагиоклаз"], "desc": "В светлой мелкокристаллической основной массе резко выделяются крупные кристаллы полевого шпата и сероватого кварца. Образец взят из неглубокой интрузивной жилы кислого состава."}, {"name": "Базальтовый порфирит", "group": "М", "origin": "Гипабиссальная", "structure": "Порфировая", "texture": "Массивная", "parts": ["Плагиоклаз", "Пироксен"], "desc": "В тёмной мелкокристаллической основной массе видны крупные светлые таблички и тёмные короткие призмы. По описанию это порфировая порода основного состава из неглубокой дайки. В учебной коллекции используется традиционное название."}, {"name": "Железистый кварцит", "group": "П", "origin": "Метаморфизм железисто-кремнистых отложений", "structure": "Гранобластовая", "texture": "Полосчатая", "parts": ["Кварц", "Магнетит", "Гематит"], "desc": "В образце многократно чередуются твёрдые кварцевые и тёмные рудные полосы. Одни рудные участки притягиваются магнитом, другие дают красно-бурую черту."}, {"name": "Хлорит-серицитовый сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Лепидобластовая", "texture": "Сланцеватая", "parts": ["Хлорит", "Серицит", "Кварц"], "desc": "По параллельным плоскостям видны зеленоватые чешуйки и серебристый шелковистый блеск тонкой светлой слюды. По описанию шлифа серицит преобладает, второй характерный компонент — хлорит."}, {"name": "Кварц-серицитовый сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Гранолепидобластовая", "texture": "Сланцеватая", "parts": ["Кварц", "Серицит"], "desc": "На плоскостях сланцеватости почти сплошной шелковистый блеск. На поперечном сколе тонкие кварцевые прослойки прерывают основную слюдистую массу. По описанию шлифа тонкой светлой слюды больше, чем кварца."}, {"name": "Серицит-кварцевый сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Лепидогранобластовая", "texture": "Сланцеватая", "parts": ["Кварц", "Серицит"], "desc": "Плотная порода из светлых сросшихся кварцевых зёрен, между которыми проходят тонкие серебристые слюдистые швы. По описанию шлифа кварц занимает бо́льшую часть образца."}, {"name": "Хемогенный известняк", "group": "О", "origin": "Хемогенная", "structure": "Оолитовая", "texture": "Слоистая", "parts": ["Кальцит"], "desc": "На сколе мелкие округлые зёрна с концентрическими оболочками. В описании образца указано осаждение карбоната кальция из воды вокруг песчинок. Разбавленная кислота вызывает бурное вскипание."}, {"name": "Хемогенный фосфорит", "group": "О", "origin": "Хемогенная", "structure": "Микрокристаллическая", "texture": "Конкреционная", "parts": ["Фосфаты группы апатита"], "desc": "В осадочном пласте встречаются плотные тёмные желваки. Анализ выявил высокое содержание фосфата кальция. По описанию месторождения фосфат осаждался из раствора в осадке. Одна лишь окраска желваков не позволяет узнать породу."}, {"name": "Сильвинит", "group": "О", "origin": "Эвапоритовая", "structure": "Кристаллическая", "texture": "Массивная", "parts": ["Сильвин", "Галит"], "desc": "В образце из соленосной толщи чередуются красноватые и бесцветные кристаллические участки с кубической спайностью. Анализ показал два главных компонента — хлориды калия и натрия."}, {"name": "Филлит", "group": "П", "origin": "Региональный метаморфизм", "structure": "Лепидобластовая", "texture": "Сланцеватая", "parts": ["Серицит", "Кварц", "Хлорит"], "desc": "Тонкозернистая серая порода раскалывается по слегка волнистым поверхностям. На изгибах заметен сплошной шелковистый отлив, отдельные листочки слюды почти неразличимы. Образец представляет слабую степень метаморфизма глинистого осадка."}, {"name": "Графитовый сланец", "group": "П", "origin": "Региональный метаморфизм", "structure": "Лепидобластовая", "texture": "Сланцеватая", "parts": ["Графит", "Кварц", "Мусковит"], "desc": "Тёмно-серая до чёрной порода делится на тонкие пластинки. Мягкие блестящие чешуйки пачкают пальцы и оставляют на бумаге тёмный след. Между ними видны светлые кварцевые прослойки."}];
+const pairs=[["Гранит", "Гранитный пегматит", "Сходный состав, но в пегматите отдельные кристаллы вырастают до сантиметров и крупнее. В граните удобнее рассматривать общий зернистый рисунок."], ["Диорит", "Габбро", "В типичном диорите больше светлого плагиоклаза, тёмный минерал часто роговая обманка. В габбро ищи короткие зёрна пироксена с почти прямым углом спайности."], ["Дунит", "Серпентинит", "Свежий дунит зернистый, с оливково-зелёным оливином. При серпентинизации появляются восковой блеск и сеть прожилок. В частично изменённом образце могут сохраниться оба признака."], ["Габбро", "Базальт", "У этих пород близкий основной состав. В габбро зёрна различимы по всему сколу, у базальта основная масса очень мелкозернистая."], ["Андезит", "Риолит", "В учебном риолите ищи вкрапленники кварца и калиевого шпата, в андезите — плагиоклаза и амфибола. Серый или розовый оттенок сам по себе состав не доказывает."], ["Обсидиан", "Пемза", "Обе породы могут быть стекловатыми. У пемзы многочисленные пузырьки занимают большую часть объёма, а плотный обсидиан даёт гладкий раковистый скол."], ["Конгломерат", "Брекчия", "Размер обломков у обеих пород крупный. Окатанная галька характерна для конгломерата, угловатые обломки с острыми рёбрами — для брекчии."], ["Песчаник", "Кварцит", "В песчанике можно различить песчинки и цемент между ними. В кварците кварцевые зёрна срастаются при перекристаллизации, и скол часто пересекает сами зёрна."], ["Алевролит", "Аргиллит", "Алевролит состоит преимущественно из пылеватых частиц, аргиллит — из более мелкого глинистого материала. В спорном образце состав и размер частиц уточняют под увеличением."], ["Гнейс", "Гранат-слюдяной сланец", "В гнейсе чередуются полосы разного минерального состава. В сланце видны параллельные чешуйки слюды, по которым порода раскалывается на пластины."], ["Хлоритовый сланец", "Серпентинит", "Зелёный цвет бывает у обеих пород. В сланце ищи ориентированные чешуйки хлорита, в типичном плотном серпентините — пятнистый рисунок и восковой блеск."], ["Диорит", "Амфиболит", "В обеих породах возможны амфибол и плагиоклаз. Ориентировка перекристаллизованных амфиболов и метаморфическое окружение поддерживают определение амфиболита."], ["Сиенит", "Нефелиновый сиенит", "В обоих много полевого шпата и обычно мало кварца или он отсутствует. Для определения нефелинового сиенита ищи нефелин. Одного отсутствия кварца недостаточно."], ["Гранит", "Сиенит", "Кварц — один из главных минералов гранита. В обычном сиените преобладает щелочной полевой шпат, кварца мало или нет. Розовый цвет бывает у обеих пород."], ["Гранит", "Гранит-порфир", "Сравни размеры зёрен. В гранит-порфире крупные вкрапленники погружены в заметно более мелкую основную массу."], ["Базальтовый порфирит", "Андезит", "Обе породы могут содержать белые таблички плагиоклаза в тёмной массе. Уточни состав: основной у базальтового порфирита, средний у андезита. По одному цвету уверенного ответа нет."], ["Базальт", "Базальтовый порфирит", "Обычный базальт тоже бывает порфировым. В этой коллекции название порфирита относится к образцу основного состава из неглубокой дайки с выраженными вкрапленниками."], ["Железистый кварцит", "Кварцит", "В железистом кварците рудные минералы образуют заметную часть породы. Проверь тёмные полосы: магнетит притягивается магнитом, гематит даёт красно-бурую черту. Рыжая окраска сама по себе недостаточна."], ["Кварц-серицитовый сланец", "Серицит-кварцевый сланец", "В этих названиях преобладающий минерал стоит последним. Сравни доли компонентов на поперечном сколе: тонкая слюдяная плёнка на поверхности может скрывать мощную кварцевую прослойку. У тонкозернистых образцов соотношение надёжнее определять в шлифе."], ["Хлорит-серицитовый сланец", "Кварц-серицитовый сланец", "Ищи хлоритовые чешуйки в первом образце и значительную долю кварца во втором. Один шелковистый блеск встречается у обоих."], ["Амфиболит", "Хлорит-серицитовый сланец", "У амфиболита ищи призматические амфиболы и зернистый плагиоклаз. У сланца блестят тонкие параллельные чешуйки слюды и хлорита."], ["Хемогенный известняк", "Мрамор", "В учебном известняке видны округлые оолиты с оболочками, а в мраморе — сросшиеся кристаллы кальцита. Оба образца могут бурно реагировать с кислотой."], ["Хемогенный фосфорит", "Хемогенный известняк", "Обе породы могут выглядеть зернистыми или желваковыми. Для фосфорита установи обилие фосфатов, для известняка — карбонатов. Включения кальцита могут вскипать и в фосфорите."], ["Сильвинит", "Каменная соль", "В каменной соли преобладает галит. В сильвините вместе с галитом присутствует существенное количество сильвина. Цвет сам по себе недостаточен для определения."], ["Филлит", "Гранат-слюдяной сланец", "У филлита тонкие чешуйки создают сплошной шелковистый отлив. В учебном слюдяном сланце различимы листочки и крупные кристаллы граната."], ["Графитовый сланец", "Филлит", "Графитовые участки оставляют на бумаге тёмный след. Для типичного серицитового филлита характерен шелковистый отлив. Тёмный цвет встречается у обоих."]];
+const groups={М:'Магматические',О:'Осадочные',П:'Метаморфические'};
+const modes={mix:'Смешанная серия',identify:'Узнай породу',group:'Группа',origin:'Происхождение',structure:'Структура',texture:'Текстура',composition:'Состав',compare:'Как отличить'};
+const tabs={quiz:'Тест',guide:'Справочник',oral:'Сдача',key:'Определитель',cards:'Породы',genesis:'Происхождение · ассоциации',cheat:'Шпаргалка'};
+const $=s=>document.querySelector(s), screen=$('#screen');
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const uniq=a=>[...new Set(a)];
+function chips(action,dict,current){return '<div class="chips">'+Object.entries(dict).map(([v,n])=>'<button class="chip" data-'+action+'="'+esc(v)+'" aria-pressed="'+(v===current)+'">'+esc(n)+'</button>').join('')+'</div>';}
+const button=(action,label)=>'<button class="btn" data-act="'+action+'">'+esc(label)+'</button>';
+const groupChoices={all:'Все',...groups,weak:'Мои ошибки'};
+let stats={n:0,ok:0,weak:{}};
+try{Object.assign(stats,JSON.parse(localStorage.getItem('rocks.study.v1')||'{}'));}catch{}
+// Keep error counts for the renamed entry and discard retired cards.
+const previousBreccia=stats.weak?.['Осадочная брекчия']||0;
+stats.weak=Object.fromEntries(rocks.map(r=>[r.name,(stats.weak?.[r.name]||0)+(r.name==='Брекчия'?previousBreccia:0)]).filter(([,count])=>count>0));
+function save(){try{localStorage.setItem('rocks.study.v1',JSON.stringify(stats));}catch{} statusLine();}
+function statusLine(){$('#stat').textContent='Отвечено: '+stats.n+' · Верно: '+stats.ok+' · На повторение: '+Object.keys(stats.weak).length;}
+const state={tab:'quiz',pool:'all',mode:'mix',series:[],i:0,oral:0,reveal:false,cardGroup:'all',flash:false,search:'',guide:'group',clues:new Set()};
+const rockByName=new Map(rocks.map(r=>[r.name,r]));
+function cardBody(r){
+ const info=[['Группа',groups[r.group]],['Происхождение',r.origin],['Структура образца',r.structure],['Текстура образца',r.texture],['Состав образца',r.parts.join(', ')]];
+ return '<dl>'+info.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl><p>'+esc(r.desc)+'</p>';
+}
+function showCard(i){const r=rocks[i];$('#detailText').innerHTML='<h2>'+esc(r.name)+'</h2>'+(state.flash?'<details class="full"><summary>Показать ответ</summary>'+cardBody(r)+'</details>':cardBody(r))+pairs.filter(p=>p.slice(0,2).includes(r.name)).map(p=>'<p class="guidecard">'+esc(p[2])+'</p>').join('');$('#detailText').innerHTML+= '<button class="btn primary" data-single="'+i+'">Тест по этой породе</button>';$('#detail').showModal();}
+function nameButton(r){return '<button class="chip" data-card="'+rocks.indexOf(r)+'">'+esc(r.name)+'</button>';}
+const columns={group:'группа',origin:'происхождение',structure:'структура',texture:'текстура'};
+function question(r,mode){
+ const sample='Учебный образец «'+r.name+'». ';
+ let text,answers,options;
+ if(mode==='compare'){
+ const related=pairs.filter(p=>p.slice(0,2).includes(r.name));
+ const pair=related.length?shuffle(related)[0]:null;
+ if(pair){
+ const other=pair[0]===r.name?pair[1]:pair[0];
+ text='Сравни две породы: «'+r.name+'» и «'+other+'». Какое описание соответствует первой?';
+ answers=[r.desc];options=[rockByName.get(other).desc];
+ }else{
+ const other=shuffle(rocks.filter(x=>x.group===r.group&&x!==r))[0];
+ text='Какое описание соответствует породе «'+r.name+'»? Второй образец — «'+other.name+'».';
+ answers=[r.desc];options=[other.desc];
+ }
+ }else if(mode==='identify'){
+ text=r.desc+' Какая это порода?';answers=[r.name];
+ const close=pairs.filter(p=>p.slice(0,2).includes(r.name)).map(p=>p[0]===r.name?p[1]:p[0]);
+ options=uniq([...shuffle(close),...shuffle(rocks.filter(x=>x.group===r.group&&x!==r).map(x=>x.name)),...shuffle(rocks.filter(x=>x!==r).map(x=>x.name))]).slice(0,3);
+ }else if(mode==='composition'){
+ text=sample+'Какие компоненты перечислены в описании этого образца?';answers=r.parts;
+ options=shuffle(uniq(rocks.flatMap(x=>x.parts)).filter(x=>!answers.includes(x))).slice(0,Math.min(4,8-answers.length));
+ }else{
+ const correct=mode==='group'?groups[r.group]:r[mode];answers=[correct];
+ const labels=mode==='group'?Object.values(groups):uniq(rocks.map(x=>x[mode]));
+ options=shuffle(labels.filter(x=>x!==correct)).slice(0,3);
+ text=mode==='group'?'К какой группе по происхождению относится «'+r.name+'»?':mode==='origin'?sample+'Как он образовался?':sample+'Какая '+columns[mode]+' описана в карточке?';
+ if(mode==='structure'||mode==='texture') text+=' '+r.desc;
+ }
+ return {r,mode,text,answers,options:shuffle([...options,...answers]),selected:[],done:false};
+}
+function begin(){
+ const rs=shuffle(rocks.filter(r=>state.pool==='all'||state.pool===r.group||(state.pool==='weak'&&stats.weak[r.name])));
+ const kinds=Object.keys(modes).filter(k=>k!=='mix');
+ const seq=shuffle(kinds);
+ state.series=(state.mode==='mix'?rs.slice(0,20):rs).map((r,i)=>question(r,state.mode==='mix'?seq[i%seq.length]:state.mode));
+ state.i=0;
+}
+function quiz(){
+ const sr=state.series,q=sr[state.i];
+ const done=sr.filter(x=>x.done);
+ const top='<div class="quiz"><p class="intro">В смешанной серии до 20 вопросов. В отдельной тренировке каждая порода выбранной группы встречается один раз. Клавиши 1–8 выбирают ответ.</p><div class="filters"><div class="fgroup"><span class="lbl">Отдельные тренировки</span>'+chips('mode',modes,state.mode)+'</div><div class="fgroup"><span class="lbl">Группа пород</span>'+chips('pool',groupChoices,state.pool)+'</div></div><div class="qbar"><ol class="dots" aria-label="Ход серии">'+sr.map((x,i)=>'<li class="'+(x.done?(x.right?'ok':'bad'):i===state.i?'cur':'')+'"></li>').join('')+'</ol><span class="qscore">'+done.filter(x=>x.right).length+' из '+done.length+' верно</span></div></div>';
+ if(!q){screen.innerHTML=top+'<div class="qcard"><h2>'+(sr.length?'Итоги серии':'В этой группе пока нет ошибок')+'</h2>'+(sr.length?'<p>Верно '+sr.filter(x=>x.right).length+' из '+sr.length+'.</p>':'')+'<div class="chips">'+button('new','Новая серия')+button('weak','Повторить ошибки')+'</div></div>';return;}
+ screen.innerHTML=top+'<div class="qcard"><div class="lbl">Вопрос '+(state.i+1)+' из '+sr.length+' · '+modes[q.mode]+'</div><h2 class="question">'+esc(q.text)+'</h2>'+(q.mode==='composition'?'<p class="muted">Отметь все компоненты учебного образца.</p>':'')+'<div class="opts">'+q.options.map((o,i)=>{
+ let c=q.done?(q.answers.includes(o)?' correct':q.selected.includes(o)?' wrong':''):q.selected.includes(o)?' selected':'';
+ return '<button class="opt'+c+'" data-choice="'+i+'" aria-pressed="'+q.selected.includes(o)+'" '+(q.done?'disabled':'')+'><span class="k">'+(i+1)+'</span><span>'+esc(o)+'</span></button>';}).join('')+'</div>'+
+ (q.done?'<div class="results" role="status"><b>'+(q.right?'Верно':'Правильный ответ: '+esc(q.answers.join(', ')))+'</b><p>'+esc(q.r.name)+' · '+esc(q.r.origin)+'. '+esc(q.r.desc)+'</p>'+nameButton(q.r)+'</div>'+button('next',state.i+1===sr.length?'Итоги':'Дальше'):q.mode==='composition'?'<button class="btn primary" data-act="check" '+(!q.selected.length?'disabled':'')+'>Проверить</button>':'')+'</div>';
+}
+function grade(){const q=state.series[state.i];if(!q||q.done||!q.selected.length)return;q.done=true;q.right=q.selected.length===q.answers.length&&q.answers.every(a=>q.selected.includes(a));stats.n++;if(q.right){stats.ok++;if(stats.weak[q.r.name]&&!--stats.weak[q.r.name])delete stats.weak[q.r.name];}else{stats.weak[q.r.name]=(stats.weak[q.r.name]||0)+1;}save();quiz();}
+function choose(i){const q=state.series[state.i];if(!q||q.done||i>=q.options.length)return;const o=q.options[i];if(q.mode==='composition'){q.selected=q.selected.includes(o)?q.selected.filter(x=>x!==o):[...q.selected,o];quiz();}else{q.selected=[o];grade();}}
+function oralPicker(){return '<label>Учебный образец <select id="exam-pick">'+rocks.map((_,i)=>'<option value="'+i+'" '+(i===state.oral?'selected':'')+'>№ '+(i+1)+'</option>').join('')+'</select></label>';}
+document.addEventListener('change',e=>{if(e.target.id==='flash'){state.flash=e.target.checked;}if(e.target.id==='exam-pick'){state.oral=Number(e.target.value);state.reveal=false;oral();}});
+let examQuestion=null;
+function oral(){
+ const r=rocks[state.oral];
+ if(!examQuestion||examQuestion.r!==r)examQuestion=question(r,'composition');
+ const q=examQuestion;
+ screen.innerHTML='<h2>Сдача по образцу</h2>'+oralPicker()+'<section class="qcard"><p class="lbl">Описание образца</p><h3 class="question">'+esc(r.desc)+'</h3><p>Назови породу, происхождение, структуру и текстуру. Отметь компоненты учебного образца.</p><div class="chips">'+q.options.map((o,i)=>'<button class="chip" data-expart="'+i+'" aria-pressed="'+q.selected.includes(o)+'" '+(state.reveal?'disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>'+
+ (state.reveal?'<div class="results"><b>'+esc(r.name)+'</b><p>Верно отмечено компонентов: '+q.selected.filter(o=>r.parts.includes(o)).length+' из '+r.parts.length+'. Лишних: '+q.selected.filter(o=>!r.parts.includes(o)).length+'.</p>'+cardBody(r)+'</div>':button('reveal','Сверить ответ'))+button('oralNext','Другой образец')+'</section>';
+}
+function cards(){
+ screen.innerHTML='<h2>Карточки пород</h2>'+chips('cardgroup',{all:'Все',...groups},state.cardGroup)+'<label>Поиск по названию или составу <input type="search" id="search" value="'+esc(state.search)+'"></label><label class="toggle"><input id="flash" type="checkbox" '+(state.flash?'checked':'')+'> Скрыть ответы в карточке</label><div class="gridcards" id="cardlist"></div>';cardList();}
+function cardList(){const term=state.search.toLocaleLowerCase('ru').trim();const list=rocks.filter(r=>(state.cardGroup==='all'||r.group===state.cardGroup)&&[r.name,...r.parts].join(' ').toLocaleLowerCase('ru').includes(term));$('#cardlist').innerHTML=list.map(r=>'<article class="guidecard"><span class="lbl">'+groups[r.group]+'</span><h3>'+esc(r.name)+'</h3><button class="btn" data-card="'+rocks.indexOf(r)+'">Открыть карточку</button></article>').join('')||'<p>Совпадений нет.</p>';}
+const facets={structure:'Структура',texture:'Текстура',parts:'Компоненты'};
+function key(){
+ let ui='<h2>Определитель по признакам</h2><p>Выбери признаки, видимые в образце. Останутся карточки, в которых совпали все выбранные признаки.</p>';
+ for(const [k,l] of Object.entries(facets)){let vals=uniq(rocks.flatMap(r=>r[k])).sort((a,b)=>a.localeCompare(b,'ru'));ui+='<details class="guidecard" open><summary>'+l+'</summary><div class="chips">'+vals.map(v=>{const code=k+'|'+v;return '<button class="chip" data-clue="'+esc(code)+'" aria-pressed="'+state.clues.has(code)+'">'+esc(v)+'</button>';}).join('')+'</div></details>';}
+ const found=rocks.filter(r=>[...state.clues].every(c=>{const [k,v]=c.split('|');return [].concat(r[k]).includes(v);}));
+ screen.innerHTML=ui+'<div class="chips">'+button('clear','Снять признаки')+'</div><h3>Подходящие образцы · '+found.length+'</h3><div class="chips">'+(found.map(nameButton).join('')||'Такого сочетания в карточках нет.')+'</div>';
+}
+function guide(){const keys={group:'Группы',origin:'Происхождение',structure:'Структуры',texture:'Текстуры',parts:'Минералы и породы',pairs:'Похожие породы'};
+ let body='';let k=state.guide;
+ if(k==='pairs'){body=pairs.map(([a,b,tip])=>'<article class="guidecard"><h3>'+esc(a)+' и '+esc(b)+'</h3><p>'+esc(tip)+'</p></article>').join('');}
+ else{const d=new Map();for(const r of rocks)for(const v of [].concat(k==='group'?groups[r.group]:r[k])){if(!d.has(v))d.set(v,[]);d.get(v).push(r);}for(const [v,rs] of d)body+='<article class="guidecard"><h3>'+esc(v)+'</h3><div class="chips">'+rs.map(nameButton).join('')+'</div></article>';}
+ screen.innerHTML='<h2>Справочник</h2>'+chips('guide',keys,k)+'<div class="gridcards">'+body+'</div>';
+}
+function cheat(){screen.innerHTML='<h2>Как описывать образец на зачёте</h2><ol class="steps"><li><b>Назови, из чего состоит порода.</b> Ищи сросшиеся кристаллы, обломки, раковины, стекло. Назови узнаваемые минералы.</li><li><b>Опиши структуру.</b> Каковы размер, форма и степень кристалличности компонентов? Например, в граните видны кристаллы, а в обсидиане основная масса стекловатая.</li><li><b>Опиши текстуру.</b> Как компоненты расположены в целом? В гнейсе чередуются полосы, в сланце чешуйки ориентированы параллельно.</li><li><b>Назови происхождение и породу.</b> Свяжи название с двумя наблюдениями. У похожей породы проверь дополнительный признак.</li></ol><article class="guidecard"><h3>Пример ответа</h3><p>«Вижу окатанную гальку крупнее 2 мм в цементе. Структура крупнообломочная, обломки в этом куске расположены беспорядочно. Это конгломерат, осадочная обломочная порода».</p></article><p>В тренировках по составу, структуре и текстуре ответы относятся к описанному учебному образцу. У одной и той же породы встречаются разные разновидности.</p><p><a href="https://opentextbc.ca/physicalgeology2ed/" target="_blank" rel="noopener">Учебник Physical Geology · главы 3, 6 и 7</a></p>';}
+function genesis(){
+ const topics={М:'Магма и лава',О:'Накопление осадка',П:'Изменение породы'};
+ const intro={М:'Зёрна по всему сколу обычны у глубинных пород. Мелкая основная масса с вкрапленниками указывает на две стадии охлаждения.',О:'Начни с материала осадка: обломки, остатки организмов или минералы, выпавшие из раствора.',П:'Определи минеральный состав и расположение зёрен. Ориентировка слюды даёт сланцеватость, чередование прослоев — полосчатость.'};
+ screen.innerHTML='<div class="cheat"><h2>Происхождение и ассоциации</h2>'+Object.entries(topics).map(([g,title])=>{
+ const rs=rocks.filter(r=>r.group===g);
+ return '<section><h2>'+title+'</h2><p>'+intro[g]+'</p>'+uniq(rs.map(r=>r.origin)).map(o=>'<article class="pair"><b>'+esc(o)+'</b><div class="chips">'+rs.filter(r=>r.origin===o).map(nameButton).join('')+'</div></article>').join('')+'<button class="btn" data-origintrain="'+g+'">Тренировать происхождение</button></section>';
+ }).join('')+'<button class="btn" data-associations>Какие породы содержат этот минерал?</button></div>';
+}
+const views={quiz,oral,key,cards,guide,genesis,cheat};
+function draw(){document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));views[state.tab]();}
+const nav=$('#nav');nav.innerHTML=Object.entries(tabs).map(([k,l])=>'<button class="tab" data-tab="'+k+'">'+l+'</button>').join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.origintrain){state.tab='quiz';state.pool=d.origintrain;state.mode='origin';begin();draw();return;}
+ if(b.hasAttribute('data-associations')){state.tab='guide';state.guide='parts';draw();return;}
+ if(d.single!==undefined){$('#detail').close();state.tab='quiz';state.pool='all';state.mode='mix';state.series=shuffle(Object.keys(modes).filter(k=>k!=='mix').map(k=>question(rocks[+d.single],k)));state.i=0;draw();return;}
+ if(d.expart!==undefined){const o=examQuestion.options[+d.expart];examQuestion.selected=examQuestion.selected.includes(o)?examQuestion.selected.filter(v=>v!==o):[...examQuestion.selected,o];oral();return;}
+ if(d.tab){state.tab=d.tab;draw();return;}
+ if(d.pool||d.mode){if(d.pool)state.pool=d.pool;if(d.mode)state.mode=d.mode;begin();quiz();return;}
+ if(d.card!==undefined){showCard(+d.card);return;}
+ if(d.choice!==undefined){choose(+d.choice);return;}
+ if(d.cardgroup){state.cardGroup=d.cardgroup;cards();return;}
+ if(d.guide){state.guide=d.guide;guide();return;}
+ if(d.clue){state.clues.has(d.clue)?state.clues.delete(d.clue):state.clues.add(d.clue);key();return;}
+ switch(d.act){case 'new':begin();quiz();break;case 'weak':state.pool='weak';begin();quiz();break;case 'next':state.i++;quiz();break;case 'check':grade();break;case 'clear':state.clues.clear();key();break;case 'reveal':state.reveal=true;oral();break;case 'oralNext':state.oral=(state.oral+1+Math.floor(Math.random()*(rocks.length-1)))%rocks.length;state.reveal=false;oral();break;}
+});
+document.addEventListener('input',e=>{if(e.target.id==='search'){state.search=e.target.value;cardList();}});
+document.addEventListener('keydown',e=>{if(state.tab!=='quiz'||$('#detail').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;const q=state.series[state.i];if(!q)return;if(/^[1-8]$/.test(e.key)){choose(+e.key-1);}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){if(q.done){state.i++;quiz();}else if(q.mode==='composition')grade();}});
+$('#offline').href=location.href.split('#')[0];
+$('#lead').textContent='Образцов: '+rocks.length+' · три группы пород · распознавание, состав, происхождение, структура и текстура.';
+state.oral=Math.floor(Math.random()*rocks.length);if(Object.hasOwn(tabs,location.hash.slice(1)))state.tab=location.hash.slice(1);statusLine();begin();draw();
+</script></body></html>
