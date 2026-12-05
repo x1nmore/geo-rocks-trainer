@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Геологический тренажёр</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #10131b;
+            color: #f0f1f5;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        main {
+            width: min(940px, 100%);
+            padding: 48px clamp(20px, 5vw, 56px);
+        }
+
+        h1 {
+            margin: 0 0 32px;
+            font-size: clamp(32px, 5vw, 56px);
+            line-height: 1.08;
+            letter-spacing: -0.045em;
+        }
+
+        .topics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .topic {
+            --accent: #e6bc68;
+            display: block;
+            overflow: hidden;
+            border: 1px solid #343946;
+            border-radius: 16px;
+            background: #191d27;
+            color: inherit;
+            text-decoration: none;
+            transition: border-color .18s, transform .18s;
+        }
+
+        .rocks { --accent: #98b7d5; }
+
+        .topic:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .topic:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .art {
+            height: 155px;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(ellipse at 50% 85%, #393021, #1c1c22 72%);
+        }
+
+        .rocks .art {
+            background: radial-gradient(ellipse at 50% 85%, #25374a, #191f29 72%);
+        }
+
+        .crystal {
+            width: 80px;
+            height: 104px;
+            transform: rotate(16deg);
+            clip-path: polygon(50% 0, 90% 24%, 90% 74%, 50% 100%, 10% 76%, 10% 25%);
+            background: conic-gradient(from 0deg at 50% 27%,
+                #f8daa0 0deg 86deg, #ab793f 86deg 180deg,
+                #d7a659 180deg 273deg, #f1c979 273deg);
+        }
+
+        .strata {
+            width: 140px;
+            height: 88px;
+            clip-path: polygon(4% 55%, 30% 16%, 70% 4%, 98% 43%,
+                               91% 78%, 56% 98%, 14% 88%);
+            background: repeating-linear-gradient(163deg,
+                #8da7bd 0 9px, #4a6074 9px 16px, #a4b9c7 16px 21px,
+                #34495c 21px 34px, #627e94 34px 45px);
+        }
+
+        .label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 22px 24px;
+            font-size: clamp(21px, 3vw, 28px);
+            font-weight: 650;
+        }
+
+        .arrow { color: var(--accent); }
+
+        @media (max-width: 600px) {
+            .topics { grid-template-columns: 1fr; }
+            .art { height: 120px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .topic { transition: none; }
+            .topic:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Геологический тренажёр</h1>
+        <nav class="topics" aria-label="Выбор тренажёра">
+            <a class="topic" href="minerals.html">
+                <div class="art" aria-hidden="true"><span class="crystal"></span></div>
+                <span class="label">Минералы <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+            <a class="topic rocks" href="rocks.html">
+                <div class="art" aria-hidden="true"><span class="strata"></span></div>
+                <span class="label">Горные породы <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+        </nav>
+    </main>
+</body>
+</html>
