@@ -45,12 +45,12 @@ py -m venv .venv
 
 ## Скачать для Linux
 
-Для компьютеров Intel и AMD x86-64 скачайте `GeologyTrainer-x86_64.elf`
+Для компьютеров Intel и AMD x86-64 скачайте `GeologyTrainer.elf`
 из раздела Releases. Откройте терминал в папке со скачанным файлом:
 
 ```bash
-chmod +x GeologyTrainer-x86_64.elf
-./GeologyTrainer-x86_64.elf
+chmod +x GeologyTrainer.elf
+./GeologyTrainer.elf
 ```
 
 Эта сборка использует системный Python 3.10+, GTK 3 и WebKitGTK 4.1.
