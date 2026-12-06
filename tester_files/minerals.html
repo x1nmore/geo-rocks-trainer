@@ -2289,7 +2289,7 @@ function renderCards(){
   const q = S.cards.q.trim().toLowerCase().replace(/ё/g,'е');
   const list = M.filter(m => (S.cards.g==='all' || inStudyGroup(m,normalizeGroup(S.cards.g))) && (!q || (m.n+' '+m.alt+' '+m.f+' '+m.cls+' '+m.t).toLowerCase().replace(/ё/g,'е').includes(q)));
   $$('#c-g .chip').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===S.cards.g)));
-  const card = m => '<button class="mcard" data-open="'+m.id+'">'+swatch(m)+'<span style="min-width:0"><span class="no">№ '+pad(m.no)+' · '+esc(GS[m.g])+(m.nb ? ' · из заметок' : '')+'</span><br><span class="nm">'+esc(sn(m))+'</span><br><span class="fm">'+(m.f ? fx(m.f)+' · ' : '')+esc(m.t)+'</span>'+((weak[m.id]||0)>0 ? '<br><span class="bad-n">на повторение</span>' : '')+'</span></button>';
+  const card = m => '<button class="mcard" data-open="'+m.id+'">'+swatch(m)+'<span style="min-width:0"><span class="no">№ '+pad(m.no)+' · '+esc(GS[m.g])+'</span><br><span class="nm">'+esc(sn(m))+'</span><br><span class="fm">'+(m.f ? fx(m.f)+' · ' : '')+esc(m.t)+'</span>'+((weak[m.id]||0)>0 ? '<br><span class="bad-n">на повторение</span>' : '')+'</span></button>';
   let html = '';
   if(!list.length) html = '<p class="muted">Ничего не нашлось. Проверь написание или сбрось фильтр.</p>';
   else if(S.cards.g==='all' && !q) html = STUDY_GROUPS.map(g=>{ const list = M.filter(m=>inStudyGroup(m,g)); return '<section class="gsec"><h3 class="h3">'+STUDY_LABELS[g]+' <span class="muted" style="font-weight:400">· '+list.length+'</span></h3><div class="grid">'+list.map(card).join('')+'</div></section>'; }).join('');
@@ -2313,7 +2313,7 @@ function fullAnswer(m){
 function sheetHTML(m){
   const hide = S.cards.flash;
   const vsl = (m.vs||[]).map(v=>{ const o = byId[v[0]]; const nm = o ? '<button class="btn link" data-open="'+o.id+'">'+esc(sn(o))+'</button>' : '<b>'+esc(v[0])+'</b>'; return '<li>'+nm+'<span>'+esc(v[1])+'</span></li>'; }).join('');
-  return '<header class="label-head sheet-head"><span>№ '+pad(m.no)+' · '+esc(m.cls)+(m.nb ? ' · из заметок' : '')+'</span><button class="x" data-close aria-label="Закрыть">✕</button></header>'
+  return '<header class="label-head sheet-head"><span>№ '+pad(m.no)+' · '+esc(m.cls)+'</span><button class="x" data-close aria-label="Закрыть">✕</button></header>'
    + '<div class="sh-body">'
    + '<div><h2 class="sh-name" id="sheet-title">'+esc(m.n)+'</h2>'+(m.alt ? '<p class="sh-alt">'+esc(m.alt)+'</p>' : '')+'<p class="sh-f">'+fx(m.f)+'</p></div>'
    + '<div class="sh-vis">'

@@ -5,13 +5,29 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Thread
+
 import webview
+
 
 class AssetHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
+
     def do_GET(self):
         page = urlsplit(self.path).path
+        if page in ("/", "/index.html"):
+            # Добавляем управление окном только к главному меню приложения.
+            menu = (Path(self.directory) / "index.html").read_bytes()
+            script = b'<script defer src="/window-settings.js"></script>'
+            closing = menu.lower().rfind(b"</body>")
+            data = menu[:closing] + script + menu[closing:] if closing >= 0 else menu + script
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if page not in ("/minerals.html", "/rocks.html"):
             return super().do_GET()
         topic = Path(page).stem
@@ -33,6 +49,7 @@ class AssetHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
     def do_POST(self):
         if self.path not in ("/progress/minerals", "/progress/rocks"):
             self.send_error(404)
@@ -68,15 +85,80 @@ class AssetHandler(SimpleHTTPRequestHandler):
             return
         self.send_response(204)
         self.end_headers()
+
+
+WINDOW_MODES = ("fullscreen", "maximized", "windowed")
+
+
+class WindowModes:
+    def __init__(self, window, path):
+        self.window = window
+        self.path = path
+        self.mode = "windowed"
+        self.last_framed = "windowed"
+        self.lock = Lock()
+
+    def load(self):
+        try:
+            mode = json.loads(self.path.read_text("utf8"))["window_mode"]
+        except (OSError, ValueError, TypeError, KeyError):
+            return "fullscreen"
+        return mode if mode in WINDOW_MODES else "fullscreen"
+
+    def get_window_mode(self):
+        with self.lock:
+            return self.mode
+
+    def _apply(self, mode):
+        if mode not in WINDOW_MODES:
+            raise ValueError("Неизвестный режим окна")
+        if mode == "fullscreen":
+            if self.mode != "fullscreen":
+                self.last_framed = self.mode
+                self.window.toggle_fullscreen()
+        else:
+            if self.mode == "fullscreen":
+                self.window.toggle_fullscreen()
+            if mode == "maximized":
+                self.window.maximize()
+            else:
+                self.window.restore()
+        self.mode = mode
+
+    def _save(self):
+        temporary = self.path.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"window_mode": self.mode}), encoding="utf8")
+        temporary.replace(self.path)
+        return self.mode
+
+    def set_window_mode(self, mode):
+        with self.lock:
+            self._apply(mode)
+            return self._save()
+
+    def toggle_window_mode(self):
+        with self.lock:
+            self._apply(self.last_framed if self.mode == "fullscreen" else "fullscreen")
+            return self._save()
+
+    def start(self):
+        self.window.events.shown -= self.start
+        with self.lock:
+            self._apply(self.load())
+
+
 def main():
-    root = Path(__file__).resolve().parent #создает путь до данного файла
-    assets = root / "tester_files" #папка с тестами хтмл
+    root = Path(__file__).resolve().parent
+    assets = root / "tester_files"
     if not (assets / "index.html").is_file():
-        raise FileNotFoundError(f"в папке {assets} не найден index.html")
-    profile = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GeologyTrainer" / "Profile" #в корне ос делает папку с временными данными
+        raise FileNotFoundError(f"В папке {assets} не найден index.html")
+
+    profile = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GeologyTrainer" / "Profile"
     profile.mkdir(parents=True, exist_ok=True)
-    host, port = "127.0.0.1", 48176 #создает локальный сервер с данным айпи на компе
-    handler = partial(AssetHandler, directory=assets) #обрабатывает строку с путем и понимает где брать хтмл файлы
+
+    # localStorage привязан к адресу и порту. Сохраняем их между запусками.
+    host, port = "127.0.0.1", 48176
+    handler = partial(AssetHandler, directory=str(assets))
     with ThreadingHTTPServer((host, port), handler) as server:
         server.profile = profile.parent
         server.write_lock = Lock()
@@ -86,18 +168,18 @@ def main():
                 "Геологический тренажёр", f"http://{host}:{port}/index.html",
                 fullscreen=False,
             )
-            def enter_fullscreen():
-                window.events.shown -= enter_fullscreen
-                window.toggle_fullscreen()
-            window.events.shown += enter_fullscreen
-            #F11 доступна и в главном меню, и после перехода в тест.
-            window.expose(window.toggle_fullscreen)
+            modes = WindowModes(window, profile.parent / "settings.json")
+            window.events.shown += modes.start
+            window.expose(modes.get_window_mode, modes.set_window_mode, modes.toggle_window_mode)
+
             def bind_fullscreen_key():
                 window.evaluate_js("""
                     document.addEventListener('keydown', event => {
                         if (event.key === 'F11') {
                             event.preventDefault();
-                            if (!event.repeat) window.pywebview.api.toggle_fullscreen();
+                            if (!event.repeat) window.pywebview.api.toggle_window_mode().then(mode => {
+                                window.dispatchEvent(new CustomEvent('geo-window-mode', {detail: mode}));
+                            });
                         }
                     });
                 """)
@@ -105,5 +187,7 @@ def main():
             webview.start(private_mode=False, storage_path=str(profile))
         finally:
             server.shutdown()
+
+
 if __name__ == "__main__":
     main()
