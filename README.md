@@ -6,9 +6,9 @@ GeologyTrainer — тренажёр для подготовки к зачёту 
 
 Открой **Releases** на странице репозитория, выбери последний релиз и скачай **GeologyTrainer.exe** из раздела **Assets**. Запусти файл двойным щелчком. Готовая сборка включает Python и материалы тренажёра. После скачивания можно заниматься офлайн.
 
-Также можно нажать на строчку снизу и сразу скачать последнюю версию тренажера 
+Также можно нажать на строчку снизу и сразу скачать последнюю версию тренажера:
 
-[скачать GeologyTrainer для Windows](https://github.com/x1nmore/geo-rocks-trainer/releases/latest/download/GeologyTrainer.exe)
+[Скачать GeologyTrainer для Windows](https://github.com/x1nmore/geo-rocks-trainer/releases/latest/download/GeologyTrainer.exe)
 
 ## Как заниматься
 
