@@ -10,7 +10,7 @@ GeologyTrainer — тренажёр для подготовки к зачёту 
 
 [Скачать GeologyTrainer для Windows](https://github.com/x1nmore/geo-rocks-trainer/releases/latest/download/GeologyTrainer.exe)
 
-![Каталог минералов с поиском и фильтрами по классам](docs/mnrls.webp)
+![Каталог минералов с поиском и фильтрами по классам](docs/mnrls.jpg)
 
 ## Как заниматься
 
