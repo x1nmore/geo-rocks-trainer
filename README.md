@@ -10,6 +10,8 @@ GeologyTrainer — тренажёр для подготовки к зачёту 
 
 [Скачать GeologyTrainer для Windows](https://github.com/x1nmore/geo-rocks-trainer/releases/latest/download/GeologyTrainer.exe)
 
+<img width="1904" height="1001" alt="изображение" src="https://github.com/user-attachments/assets/53154789-9f6c-44b5-897a-b201fff41ebf" />
+
 ## Как заниматься
 
 | Раздел | Что можно отработать |
