@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>О тренажёре</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10131b;--panel:#191d27;--line:#343946;--ink:#f0f1f5;--muted:#b5bbca;--accent:#b6c8ed}
+:root[data-theme="light"]{color-scheme:light;--bg:#eef1f6;--panel:#fff;--line:#c6cfdd;--ink:#171b24;--muted:#44506a;--accent:#294587}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",sans-serif}
+main{width:min(920px,100%);margin:auto;padding:clamp(20px,5vw,55px)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.04em;line-height:1.12;margin:18px 0 12px}
+h2{font-size:1.25rem;line-height:1.3;margin:0 0 10px}
+p{margin:0 0 10px}p:last-child{margin:0}
+section{padding:18px 20px;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+ul,ol{padding-left:22px;margin:6px 0}
+li+li{margin-top:5px}
+.lead{color:var(--muted);max-width:68ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.actions a{padding:8px 13px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:var(--panel)}
+</style>
+<script src="theme.js"></script>
+</head>
+<body><main>
+<a href="index.html">← В главное меню</a>
+<h1>О тренажёре</h1>
+<p class="lead">Тренажёр помогает подготовиться к зачёту по минералогии и петрографии: замечать диагностические признаки, отличать похожие образцы, объяснять ответ и связывать свойства с практическим применением.</p>
+<nav class="actions" aria-label="Перейти к занятиям"><a href="minerals.html">Открыть минералы</a><a href="rocks.html">Открыть горные породы</a></nav>
+<section>
+<h2>1. Начни с карточек и признаков</h2>
+<ul>
+<li><strong>Минералы.</strong> Сравнивай блеск, цвет черты, твёрдость, спайность и форму выделения. В карточке также есть состав, группа и типичные спутники.</li>
+<li><strong>Горные породы.</strong> Сначала оцени, видны ли зёрна и как они расположены. Затем ищи характерные минералы, выясняй состав и происхождение.</li>
+<li><strong>«Свойства» и «Определитель».</strong> Загляни в «Свойства», если неясен термин. Когда держишь образец в руках, выбирай только те признаки, которые действительно видишь: «Определитель» сузит список вариантов.</li>
+</ul>
+</section>
+<section>
+<h2>2. Проверь себя и вернись к ошибкам</h2>
+<p>Во вкладке <strong>«Тест»</strong> начни со смешанной серии или выбери одну тему. Смотри не только на верный вариант, но и на пояснение. Если путаешь образцы, открой <strong>«Мои ошибки»</strong> или <strong>«Повторить ошибки»</strong> в итогах серии.</p>
+<p>В режиме <strong>«Сдача»</strong> сначала ответь вслух, не открывая подсказки: назови образец, приведи два признака, затем сверься с тренажёром.</p>
+</section>
+<section>
+<h2>3. Разбери, где это применяют</h2>
+<p>В <strong>«Применении»</strong> ищи по названию или фильтруй по области использования. Затем выбери <strong>«Начать тест по применению»</strong> или <strong>«Тест» → «Применение»</strong>. Если выбрана группа «Все», в серии по одному вопросу на каждый образец текущего каталога.</p>
+<p>У руды запоминай, что из неё получают: <strong>халькопирит → медь → провода</strong>. У породы связывай назначение со свойством: <strong>прочный гранит → ступени и облицовка</strong>. Это примеры, а не исчерпывающий список применений.</p>
+</section>
+<section>
+<h2>Как провести одну тренировку</h2>
+<ol>
+<li>Выбери 3–5 похожих образцов, например гранит, сиенит и диорит.</li>
+<li>Сравни признаки в карточках и ответь на несколько вопросов.</li>
+<li>Разбери ошибку по формуле: «Вижу …, поэтому предполагаю …; чтобы проверить, посмотрю на …».</li>
+<li>Если есть учебные образцы, повтори сравнение на них: цвет и фотография без масштаба редко дают уверенное определение.</li>
+</ol>
+</section>
+<section>
+<h2>Офлайн и настройки</h2>
+<p>После скачивания Windows-сборку можно использовать без интернета. Сеть понадобится только для внешних ссылок на источники. Прогресс тестов сохраняется на этом компьютере.</p>
+<p>Шестерёнка в главном меню открывает настройки окна и темы. <kbd>F11</kbd> переключает полноэкранный режим.</p>
+</section>
+</main></body></html>

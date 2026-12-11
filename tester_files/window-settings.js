@@ -38,12 +38,21 @@
       <label><input type="radio" name="window-mode" value="fullscreen"><span>Полный экран<small>Без рамки и панели задач</small></span></label>
       <label><input type="radio" name="window-mode" value="maximized"><span>Развёрнутое окно<small>Во весь рабочий стол, с панелью задач</small></span></label>
       <label><input type="radio" name="window-mode" value="windowed"><span>В окне<small>Размер можно менять вручную</small></span></label>
+      </fieldset>
+      <fieldset><legend>Тема оформления</legend>
+      <label><input type="radio" name="geo-theme" value="auto"><span>Как в системе<small>Следовать настройкам Windows</small></span></label>
+      <label><input type="radio" name="geo-theme" value="dark"><span>Тёмная</span></label>
+      <label><input type="radio" name="geo-theme" value="light"><span>Светлая</span></label>
       </fieldset><p role="alert"></p>`;
     document.body.append(gear, panel);
     const fields = panel.querySelector('fieldset');
+    const themeFields = panel.querySelector('fieldset[name="geo-theme"]') || panel.querySelectorAll('fieldset')[1];
     const error = panel.querySelector('[role=alert]');
     const select = mode => {
         for (const radio of fields.querySelectorAll('input')) radio.checked = radio.value === mode;
+    };
+    const selectTheme = mode => {
+        for (const radio of themeFields.querySelectorAll('input')) radio.checked = radio.value === mode;
     };
     gear.disabled = !window.pywebview?.api?.get_window_mode;
     window.addEventListener('pywebviewready', () => { gear.disabled = false; });
@@ -51,6 +60,7 @@
         panel.showModal();
         fields.disabled = true;
         error.textContent = '';
+        selectTheme(window.geoTheme ? window.geoTheme.get() : 'auto');
         try { select(await window.pywebview.api.get_window_mode()); }
         catch { error.textContent = 'Не удалось прочитать режим окна.'; }
         finally { fields.disabled = false; }
@@ -64,6 +74,9 @@
             select(await window.pywebview.api.get_window_mode());
         }
         finally { fields.disabled = false; }
+    };
+    themeFields.onchange = event => {
+        if (window.geoTheme) window.geoTheme.set(event.target.value);
     };
     window.addEventListener('geo-window-mode', event => select(event.detail));
     panel.querySelector('button').onclick = () => panel.close();

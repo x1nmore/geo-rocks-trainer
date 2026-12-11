@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Свойства минералов — справочник</title>
+<style>
+:root{
+  --bg:#edf0f4; --surface:#fbfcfd; --surface-2:#e2e7ee; --ink:#161a23; --muted:#556070;
+  --line:#d1d8e1; --accent:#2646a8; --accent-soft:#e0e7f8; --on-accent:#ffffff; --brass:#86671b;
+  --f-display:"Geologica","Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"PT Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#171b23; --surface-2:#232934; --ink:#e6e9ef; --muted:#9aa3b3; --line:#2c333f;
+    --accent:#94aaff; --accent-soft:#222b47; --on-accent:#0c1121; --brass:#d6b25a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#171b23; --surface-2:#232934; --ink:#e6e9ef; --muted:#9aa3b3; --line:#2c333f;
+  --accent:#94aaff; --accent-soft:#222b47; --on-accent:#0c1121; --brass:#d6b25a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:72rem;margin-inline:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+a{color:var(--accent)}
+.back{display:inline-block;margin:22px 0 0;text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font:600 14px/1.2 var(--f-body)}
+header.hero{padding:26px 0 8px;border-bottom:1px solid var(--line)}
+.eyebrow{font:400 12px/1.2 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--brass)}
+h1{margin:6px 0 10px;font:700 clamp(28px,4.6vw,44px)/1.08 var(--f-display);letter-spacing:-.015em}
+.lede{max-width:70ch;color:var(--muted);margin:0 0 18px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0}
+.toc a{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font:500 14px/1.25 var(--f-body);text-decoration:none}
+section.prop{padding:26px 0 8px;display:grid;gap:12px}
+section.prop>h2{margin:0;font:700 clamp(21px,3vw,27px)/1.15 var(--f-display)}
+section.prop>.def{max-width:72ch}
+.def-note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;max-width:72ch;border-radius:0 8px 8px 0}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:13px 14px;display:grid;gap:7px;align-content:start}
+.card h3{margin:0;font:600 16px/1.25 var(--f-display)}
+.card p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:500 13px/1.3 var(--f-body);color:var(--muted);text-decoration:none;background:var(--surface)}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.count{font:400 12px/1 var(--f-mono);color:var(--muted)}
+</style>
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="minerals.html">← К минералам</a>
+<header class="hero">
+  <p class="eyebrow">Справочник</p>
+  <h1>Свойства минералов</h1>
+  <p class="lede">Каждый минерал в тренажёре описан набором свойств. Здесь объясняется, что означает каждое свойство и каждое его значение, с примерами минералов из коллекции. Нажми на минерал — откроется его карточка.</p>
+</header>
+<nav class="toc" aria-label="Содержание">
+  <a href="#cls">Класс</a><a href="#lu">Блеск</a><a href="#st">Черта</a><a href="#h">Твёрдость</a><a href="#cl">Спайность</a><a href="#tr">Прозрачность</a><a href="#os">Происхождение</a><a href="#t">Тип внутри класса</a>
+</nav>
+<div id="content"></div>
+</div>
+<script src="minerals-data.js"></script>
+<script>
+'use strict';
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uniq=a=>[...new Set(a)];
+const minLink=m=>'<a class="chip" href="minerals.html#min='+m.id+'" title="Открыть карточку минерала">'+esc(m.n)+'</a>';
+
+const propDefs={
+ cls:{title:'Класс',def:'Химический класс — по какому веществу (аниону или элементу) построен минерал. Класс сразу говорит о типичных свойствах: карбонаты вскипают в кислоте, сульфиды тяжёлые с металлическим блеском, силикаты твёрдые и не реагируют с кислотой.'},
+ lu:{title:'Блеск',def:'Характер отражённого света с поверхности минерала. Определяют на свежем сколе.',note:'Блеск — один из первых признаков в определителе.'},
+ st:{title:'Цвет черты',def:'Цвет минерала в виде мелкого порошка — царапают минерал по неглазурованному фарфору. Черта часто заметно отличается от цвета самого минерала.'},
+ h:{title:'Твёрдость',def:'Твёрдость по шкале Мооса от 1 (тальк) до 10 (алмаз). В поле её проверяют царапанием: ноготь царапает до 2,5, нож — до 5,5, стекло царапает минерал твёрже 5,5.'},
+ cl:{title:'Спайность',def:'Способность минерала раскалываться по определённым плоскостям. Характер излома помогает отличить похожие минералы.'},
+ tr:{title:'Прозрачность',def:'Пропускает ли минерал свет: непрозрачный, просвечивает в тонких пластинах или полностью прозрачен.'},
+ os:{title:'Происхождение',def:'В каких условиях и где минерал обычно образуется: в жилах, скарнах, осадках, зонах выветривания.'},
+ t:{title:'Тип внутри класса',def:'Уточнение внутри химического класса: простой или двойной сульфид, какой именно силикат и т.д.'}
+};
+
+const luInfo={
+ 'металлический':'Как у металла: сильно блестит, непрозрачен. Типичен для сульфидов и самородных металлов.',
+ 'алмазный':'Яркий сильный блеск с преломлением света — как у алмаза; типичен для прозрачных минералов.',
+ 'стеклянный (посмазковый)':'Блестит как стекло или смола; самый частый блеск у рудных и скальных минералов.',
+ 'жирный':'Выглядит как будто смазан жиром; типичен для серпентина, графита.',
+ 'перламутровый':'Переливается радужными цветами на плоскостях спайности — у слюд.',
+ 'шелковистый':'Мягкий блеск тонковолокнистых агрегатов — у асбеста, серпентина.',
+ 'матовый':'Блеска почти нет, поверхность тусклая — у мела, известняка.',
+ 'восковой':'Похож на воск — у халцедона, опала.',
+ 'свинцовый':'Густой серый блекс, как у свинца.',
+ 'землистый':'Совсем без блеска, как комья земли.',
+ 'смоляной':'Глубокий тёмный блеск, как у смолы.',
+ 'полуметаллический':'Между металлическим и неметаллическим; поверхность темнее стеклянной.'
+};
+// дозаполним непредусмотренные значения ниже общей фразой
+
+const stInfo={
+ 'белая':'Черта белая говорит об обычно светлом минерале без окрашивающих примесей.',
+ 'светлая':'Светлая черта: минерал без сильных красителей.',
+ 'серая':'Серая черта типична для многих рудных минералов.',
+ 'чёрная':'Чёрная черта — признак окислов железа и марганца, графита.',
+ 'серовато-чёрная':'Тёмная серая черта — типична для сульфидов.',
+ 'красно-бурая':'Красно-бурая черта — признак гематита (окисла железа).',
+ 'охристо-бурая':'Охристо-бурая черта — признак гётита и лимонита.',
+ 'бесцветная':'Черта белая на фарфоре — у прозрачных минералов.'
+};
+
+const clInfo={
+ 'Совершенная в одном направлении':'Расслаивается на тонкие гибкие листы — признак слюд.',
+ 'Совершенная в двух направлениях':'Раскалывается по двум плоскостям — у полевых шпатов, пироксена, галита.',
+ 'Совершенная, листы упругие':'Листы гнутся и возвращаются в форму — признак мусковита.',
+ 'Несовершенная':'Раскол идёт не по строгим плоскостям — излом неровный или раковистый.',
+ 'Отсутствует':'Спайности нет: минерал раскалывается с раковистым или неровным изломом, как кварц.',
+ 'Расщепляется на волокна':'Расщепляется на тонкие волокна — признак асбеста.'
+};
+
+const trInfo={
+ 'Непрозрачный':'Свет не проходит даже в тонких пластинах.',
+ 'Полупрозрачный':'Свет проходит по краям и в тонких пластинах, но предметы сквозь него не видны.',
+ 'Прозрачный':'Сквозь минерал видны предметы.'
+};
+
+const clsInfo={
+ nat:'Минералы-элементы: состав из одного химического элемента.',
+ sulf:'Соединения серы с металлом: тяжёлые, тёмные, часто с металлическим блеском.',
+ hal:'Соединения металлов с хлором, фтором и др.: легко растворимые, типичны для соляных отложений.',
+ ox:'Окислы и гидрокислы металлов: очень устойчивые, часто рудные.',
+ carb:'Соли угольной кислоты: вскипают в разбавленной HCl, мягкие.',
+ sulfat:'Соли серной кислоты: мягкие, легко растворимые.',
+ wolf:'Соли вольфрамовой кислоты — важнейшие руды вольфрама.',
+ phos:'Соли фосфорной кислоты — главные фосфорные руды.',
+ sil:'Самый большой класс: силикаты — главные минералы земной коры.'
+};
+
+function card(title,expl,items){
+ return '<div class="card"><h3>'+esc(title)+'</h3><p>'+expl+'</p>'+(items&&items.length?'<div class="chips">'+items.map(minLink).join('')+'</div><span class="count">минералов в коллекции: '+items.length+'</span>':'')+'</div>';
+}
+function groupBy(fn){
+ const m=new Map();
+ for(const x of M){const v=fn(x);if(v==null||v==='')continue;if(!m.has(v))m.set(v,[]);m.get(v).push(x);}
+ return m;
+}
+const fallback=(kind)=>kind==='lu'?'Тип блеска из коллекции.':kind==='st'?'Оттенок черты из коллекции.':kind==='cl'?'Характер спайности из коллекции.':kind==='tr'?'Степень прозрачности из коллекции.':kind==='os'?'Условия образования из коллекции.':'Значение из коллекции.';
+
+let html='';
+// class
+html+='<section class="prop" id="cls"><h2>Класс</h2><p class="def">'+propDefs.cls.def+'</p><div class="cards">';
+for(const [g,title] of Object.entries(GS))html+=card(title,clsInfo[g]||'Класс минералов.',M.filter(m=>m.g===g));
+html+='</div></section>';
+// блеск
+html+='<section class="prop" id="lu"><h2>Блеск</h2><p class="def">'+propDefs.lu.def+'</p><p class="def-note">'+propDefs.lu.note+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.lu))html+=card(v,luInfo[v]||fallback('lu'),ms);
+html+='</div></section>';
+// черта
+html+='<section class="prop" id="st"><h2>Цвет черты</h2><p class="def">'+propDefs.st.def+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.st))html+=card(v,stInfo[v]||fallback('st'),ms);
+html+='</div></section>';
+// твердость
+html+='<section class="prop" id="h"><h2>Твёрдость</h2><p class="def">'+propDefs.h.def+'</p><div class="cards">';
+const hardGroups=[['Царапается ногтем (тв. до 2,5)',m=>m.h[1]<=2.5],['Царапается ножом (тв. 2,5–5,5)',m=>m.h[0]>2.5&&m.h[1]<=5.5],['Царапает стекло (тв. > 5,5)',m=>m.h[0]>5.5],['Граница зон (проверяй ногтем и ножом)',m=>!(m.h[1]<=2.5)&&!(m.h[0]>2.5&&m.h[1]<=5.5)&&!(m.h[0]>5.5)]];
+for(const [t,fn] of hardGroups)html+=card(t,'Проверка царапанием — главный полевой способ оценки твёрдости.',M.filter(fn));
+html+='</div></section>';
+// спайность
+html+='<section class="prop" id="cl"><h2>Спайность</h2><p class="def">'+propDefs.cl.def+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.cl))html+=card(v,clInfo[v]||fallback('cl'),ms);
+html+='</div></section>';
+// прозрачность
+html+='<section class="prop" id="tr"><h2>Прозрачность</h2><p class="def">'+propDefs.tr.def+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.tr))html+=card(v,trInfo[v]||fallback('tr'),ms);
+html+='</div></section>';
+// происхождение
+html+='<section class="prop" id="os"><h2>Происхождение</h2><p class="def">'+propDefs.os.def+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.os))html+=card(v,fallback('os'),ms);
+html+='</div></section>';
+// тип
+html+='<section class="prop" id="t"><h2>Тип внутри класса</h2><p class="def">'+propDefs.t.def+'</p><div class="cards">';
+for(const [v,ms] of groupBy(m=>m.t))html+=card(v,'Тип внутри химического класса.',ms);
+html+='</div></section>';
+document.getElementById('content').innerHTML=html;
+</script>
+</body>
+</html>
